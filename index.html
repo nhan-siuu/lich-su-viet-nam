@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hành Trình Lịch Sử</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
+:root {
+  --gold: #e4bd78;
+  --dark: #101b24;
+  --cream: #f3ead8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080e14;
+  color: var(--cream);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  overflow: hidden;
+}
+
+.presentation {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deck {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  height: min(100vh, 56.25vw);
+  overflow: hidden;
+  background: var(--dark);
+  box-shadow: 0 0 70px #000;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 7% 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(35px);
+  transition: opacity .65s ease, transform .65s ease,
+              visibility .65s;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 85% 15%, #9b79452b, transparent 40%),
+    linear-gradient(130deg, #101b24, #17232c 55%, #0b131a);
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  z-index: 2;
+}
+
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #e4bd7808);
+}
+
+.slide > * { position: relative; }
+
+.slide.cover {
+  text-align: center;
+  align-items: center;
+  background:
+    linear-gradient(#0b1519c9,#0b1519dc),
+    url("https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=1800&q=85") center/cover;
+}
+
+.eyebrow {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  font-size: clamp(9px, 1.1vw, 14px);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+
+h1 {
+  font: 800 clamp(35px, 6vw, 76px) 'Playfair Display', serif;
+  color: var(--gold);
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+
+h2 {
+  font: 700 clamp(25px, 3.5vw, 43px) 'Playfair Display', serif;
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+
+h3 {
+  color: var(--gold);
+  font-size: clamp(14px, 1.5vw, 19px);
+  margin-bottom: 8px;
+}
+
+p, li {
+  font-size: clamp(11px, 1.3vw, 16px);
+  line-height: 1.8;
+  color: #e3e5e3;
+}
+
+.subtitle {
+  max-width: 720px;
+  color: #d2d0c8;
+  font-size: clamp(13px, 1.6vw, 19px);
+  line-height: 1.8;
+}
+
+.gold-line {
+  width: 75px;
+  height: 3px;
+  background: var(--gold);
+  margin: 12px 0 25px;
+}
+
+.center { text-align: center; align-items: center; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.panel {
+  padding: 18px 20px;
+  background: #ffffff0b;
+  border: 1px solid #e4bd783d;
+  border-radius: 12px;
+  backdrop-filter: blur(5px);
+}
+
+.panel p { margin-bottom: 0; }
+
+.date {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: clamp(13px, 1.7vw, 21px);
+  margin-bottom: 12px;
+}
+
+.event-number {
+  color: #e4bd7866;
+  font: 800 clamp(40px, 7vw, 80px) 'Playfair Display';
+  position: absolute;
+  right: 8%;
+  top: 7%;
+}
+
+button {
+  border: 1px solid var(--gold);
+  color: var(--cream);
+  background: #e4bd7812;
+  padding: 11px 20px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .25s;
+}
+
+button:hover {
+  background: var(--gold);
+  color: #101820;
+  transform: translateY(-2px);
+}
+
+button.primary {
+  background: var(--gold);
+  color: #101820;
+}
+
+.controls {
+  position: absolute;
+  z-index: 10;
+  bottom: 20px;
+  left: 8%;
+  right: 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.controls button {
+  padding: 9px 16px;
+  font-size: clamp(10px, 1vw, 13px);
+}
+
+.counter {
+  color: #c4bcae;
+  font-size: 12px;
+}
+
+.progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: #ffffff20;
+  width: 100%;
+  z-index: 11;
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--gold);
+  transition: width .5s;
+}
+
+.profile-frame {
+  width: 100%;
+  height: 310px;
+  border: 1px solid #e4bd7870;
+  border-radius: 10px;
+  background: white;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+  margin-top: 15px;
+}
+
+.timeline button {
+  min-height: 85px;
+  text-align: left;
+  line-height: 1.6;
+}
+
+.timeline strong {
+  display: block;
+  color: var(--gold);
+}
+
+.quiz-question {
+  font-size: clamp(16px, 2vw, 24px);
+  line-height: 1.5;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.answers button {
+  text-align: left;
+  padding: 14px;
+  min-height: 52px;
+}
+
+.answers button.correct {
+  background: #286c49;
+  border-color: #65d69a;
+  color: white;
+}
+
+.answers button.wrong {
+  background: #813d3d;
+  border-color: #f08b8b;
+  color: white;
+}
+
+.feedback {
+  min-height: 55px;
+  margin-top: 15px;
+  color: var(--gold);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.small-note {
+  color: #b5b7b5;
+  font-size: 11px;
+}
+
+@media(max-width:600px) {
+  .slide { padding: 6% 6% 17%; }
+  .grid { gap: 8px; }
+  .panel { padding: 10px; }
+  .timeline { gap: 7px; }
+  .timeline button { padding: 7px; }
+  .profile-frame { height: 220px; }
+  .controls { left: 5%; right: 5%; bottom: 9px; }
+  .controls button { padding: 7px 10px; }
+}
+
+</style>
+</head>
+
+<body>
+<div class="presentation">
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<section class="slide cover active">
+  <div class="eyebrow">HÀNH TRÌNH QUA NHỮNG DẤU MỐC LỊCH SỬ</div>
+  <h1>THE JOURNEY<br>OF HISTORY</h1>
+  <div class="gold-line"></div>
+  <p class="subtitle">
+    Từ những biến động của thế giới đến hành trình đấu tranh
+    giành độc lập và thống nhất đất nước của dân tộc Việt Nam.
+  </p>
+  <p class="small-note">BÀI THUYẾT TRÌNH MÔN LỊCH SỬ</p>
+  <button class="primary" onclick="go(1)">BẮT ĐẦU HÀNH TRÌNH →</button>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide">
+  <div class="eyebrow">ABOUT THE PRESENTER</div>
+  <h2>ĐÔI NÉT VỀ NGƯỜI THUYẾT TRÌNH</h2>
+  <div class="gold-line"></div>
+  <p class="subtitle">
+    Trước khi bắt đầu hành trình lịch sử, hãy cùng tìm hiểu đôi nét
+    về người thực hiện bài thuyết trình.
+  </p>
+
+  <iframe class="profile-frame"
+    src="https://TEN-GITHUB.github.io/TEN-REPO-GIOI-THIEU/"
+    title="Website giới thiệu bản thân">
+  </iframe>
+
+  <p class="small-note">
+    Nếu không hiển thị, hãy mở website cá nhân bằng nút bên dưới.
+  </p>
+  <button onclick="window.open(
+    'https://TEN-GITHUB.github.io/TEN-REPO-GIOI-THIEU/',
+    '_blank')">
+    XEM WEBSITE CÁ NHÂN ↗
+  </button>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide">
+  <div class="event-number">01</div>
+  <div class="eyebrow">1914 – 1918 | LỊCH SỬ THẾ GIỚI</div>
+  <h2>CHIẾN TRANH THẾ GIỚI THỨ NHẤT</h2>
+  <div class="date">28/07/1914 – 11/11/1918</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>01. Bối cảnh</h3>
+      <p>
+        Đầu thế kỉ XX, mâu thuẫn giữa các nước đế quốc về thị trường,
+        thuộc địa và quyền lợi ngày càng gay gắt. Sự hình thành
+        các khối quân sự đối lập làm tình hình châu Âu căng thẳng.
+        Vụ ám sát Thái tử Áo-Hung Franz Ferdinand ngày 28/6/1914
+        trở thành ngòi nổ của chiến tranh.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>02. Diễn biến</h3>
+      <p>
+        Chiến tranh bùng nổ tại châu Âu rồi lan rộng ra nhiều khu vực
+        trên thế giới. Hai phe chính là phe Hiệp ước và phe Liên minh.
+        Năm 1917, Hoa Kỳ tham chiến; năm 1918, phe Liên minh lần lượt
+        thất bại.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>03. Kết quả</h3>
+      <p>
+        Ngày 11/11/1918, Đức ký hiệp định đình chiến.
+        Chiến tranh kết thúc với thất bại của phe Liên minh.
+        Trật tự thế giới có nhiều thay đổi sau chiến tranh.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>04. Ý nghĩa</h3>
+      <p>
+        Chiến tranh gây tổn thất nghiêm trọng về người và của,
+        làm sụp đổ nhiều đế quốc và tạo ra những biến động sâu sắc
+        trong quan hệ quốc tế, góp phần hình thành bối cảnh dẫn đến
+        Chiến tranh thế giới thứ hai.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide">
+  <div class="event-number">02</div>
+  <div class="eyebrow">1945 | LỊCH SỬ VIỆT NAM</div>
+  <h2>CÁCH MẠNG THÁNG TÁM</h2>
+  <div class="date">Tháng 8 năm 1945</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>01. Bối cảnh</h3>
+      <p>
+        Chiến tranh thế giới thứ hai bước vào giai đoạn kết thúc.
+        Nhật Bản đầu hàng Đồng minh tháng 8/1945, tạo ra thời cơ
+        thuận lợi để nhân dân Việt Nam đứng lên giành chính quyền.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>02. Diễn biến</h3>
+      <p>
+        Ngày 13/8/1945, lệnh Tổng khởi nghĩa được ban bố.
+        Ngày 19/8, nhân dân Hà Nội giành chính quyền;
+        ngày 23/8 tại Huế và ngày 25/8 tại Sài Gòn.
+        Phong trào thắng lợi trên phạm vi cả nước.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>03. Kết quả</h3>
+      <p>
+        Chính quyền về tay nhân dân.
+        Ngày 2/9/1945, tại Quảng trường Ba Đình,
+        Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập,
+        khai sinh nước Việt Nam Dân chủ Cộng hòa.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>04. Ý nghĩa</h3>
+      <p>
+        Chấm dứt ách thống trị của thực dân, phát xít và chế độ
+        phong kiến ở Việt Nam; mở ra kỉ nguyên độc lập, tự do,
+        nhân dân làm chủ đất nước.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide">
+  <div class="event-number">03</div>
+  <div class="eyebrow">1939 – 1945 | LỊCH SỬ THẾ GIỚI</div>
+  <h2>CHIẾN TRANH THẾ GIỚI THỨ HAI</h2>
+  <div class="date">01/09/1939 – 02/09/1945</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>01. Bối cảnh</h3>
+      <p>
+        Sau Chiến tranh thế giới thứ nhất, trật tự Versailles
+        và những mâu thuẫn quốc tế không được giải quyết triệt để.
+        Khủng hoảng kinh tế cùng sự trỗi dậy của chủ nghĩa phát xít
+        khiến tình hình thế giới ngày càng căng thẳng.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>02. Diễn biến</h3>
+      <p>
+        Ngày 1/9/1939, Đức tấn công Ba Lan, chiến tranh bùng nổ.
+        Cuộc chiến lan rộng ở châu Âu, châu Á và Thái Bình Dương.
+        Từ năm 1942–1943, cục diện chiến tranh dần chuyển biến
+        có lợi cho phe Đồng minh.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>03. Kết quả</h3>
+      <p>
+        Đức đầu hàng tháng 5/1945. Ngày 2/9/1945,
+        Nhật Bản ký văn kiện đầu hàng, Chiến tranh thế giới
+        thứ hai kết thúc.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>04. Ý nghĩa</h3>
+      <p>
+        Chủ nghĩa phát xít bị đánh bại. Chiến tranh để lại
+        hậu quả vô cùng nặng nề, làm thay đổi sâu sắc
+        tương quan lực lượng và trật tự thế giới.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide">
+  <div class="event-number">04</div>
+  <div class="eyebrow">1954 | KHÁNG CHIẾN CHỐNG PHÁP</div>
+  <h2>CHIẾN DỊCH ĐIỆN BIÊN PHỦ</h2>
+  <div class="date">13/03 – 07/05/1954</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>01. Bối cảnh</h3>
+      <p>
+        Thực dân Pháp xây dựng tập đoàn cứ điểm Điện Biên Phủ
+        nhằm tạo một cứ điểm quân sự lớn ở Tây Bắc,
+        với hy vọng giành thắng lợi quyết định trong chiến tranh.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>02. Diễn biến</h3>
+      <p>
+        Chiến dịch diễn ra qua ba đợt tiến công lớn,
+        từ ngày 13/3 đến ngày 7/5/1954.
+        Quân và dân Việt Nam chiến đấu bền bỉ,
+        từng bước làm chủ các cứ điểm của đối phương.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>03. Kết quả</h3>
+      <p>
+        Ngày 7/5/1954, chiến dịch toàn thắng.
+        Tập đoàn cứ điểm Điện Biên Phủ bị tiêu diệt,
+        quân Pháp thất bại nặng nề.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>04. Ý nghĩa</h3>
+      <p>
+        Kết thúc thắng lợi cuộc kháng chiến chống thực dân Pháp,
+        góp phần quyết định vào việc ký Hiệp định Genève năm 1954,
+        cổ vũ mạnh mẽ phong trào giải phóng dân tộc trên thế giới.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7 -->
+<section class="slide">
+  <div class="event-number">05</div>
+  <div class="eyebrow">1969 – 1973 | KHÁNG CHIẾN CHỐNG MỸ</div>
+  <h2>VIỆT NAM HÓA CHIẾN TRANH</h2>
+  <div class="date">1969 – 1973</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>01. Hoàn cảnh</h3>
+      <p>
+        Sau thất bại của chiến lược Chiến tranh cục bộ,
+        Mỹ chuyển sang thực hiện chiến lược Việt Nam hóa chiến tranh
+        từ năm 1969, đồng thời mở rộng chiến tranh ra toàn Đông Dương.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>02. Nội dung</h3>
+      <p>
+        Mỹ chủ trương tăng cường lực lượng quân đội Sài Gòn,
+        giảm dần quân Mỹ trực tiếp tham chiến,
+        đồng thời tiếp tục viện trợ và sử dụng hỏa lực,
+        phương tiện chiến tranh của Mỹ.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>03. Những diễn biến chính</h3>
+      <p>
+        Quân và dân Việt Nam tiếp tục đấu tranh trên các mặt trận.
+        Năm 1972 diễn ra cuộc tiến công chiến lược.
+        Tháng 12/1972, quân dân miền Bắc giành thắng lợi
+        trong cuộc chiến đấu bảo vệ Hà Nội và Hải Phòng.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>04. Kết quả và ý nghĩa</h3>
+      <p>
+        Hiệp định Paris được ký ngày 27/1/1973,
+        Mỹ cam kết tôn trọng các quyền dân tộc cơ bản
+        của Việt Nam và rút quân khỏi miền Nam,
+        tạo điều kiện thuận lợi cho cuộc đấu tranh tiếp theo.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8 -->
+<section class="slide">
+  <div class="event-number">06</div>
+  <div class="eyebrow">1975 | ĐẠI THẮNG MÙA XUÂN</div>
+  <h2>CHIẾN DỊCH HỒ CHÍ MINH</h2>
+  <div class="date">26/04 – 30/04/1975</div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>01. Bối cảnh</h3>
+      <p>
+        Sau Hiệp định Paris năm 1973, quân Mỹ rút khỏi Việt Nam.
+        Thắng lợi của các chiến dịch trong cuộc Tổng tiến công
+        và nổi dậy mùa Xuân 1975 tạo điều kiện để tiến tới
+        giải phóng hoàn toàn miền Nam.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>02. Diễn biến</h3>
+      <p>
+        Chiến dịch chính thức mở màn ngày 26/4/1975.
+        Cuộc tổng tiến công diễn ra trên nhiều hướng,
+        tiến vào trung tâm Sài Gòn.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>03. Kết quả</h3>
+      <p>
+        Trưa ngày 30/4/1975, quân giải phóng tiến vào Dinh Độc Lập.
+        Chính quyền Sài Gòn tuyên bố đầu hàng vô điều kiện.
+        Chiến dịch toàn thắng.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>04. Ý nghĩa</h3>
+      <p>
+        Giải phóng hoàn toàn miền Nam, kết thúc cuộc kháng chiến
+        chống Mỹ, cứu nước, chấm dứt tình trạng đất nước bị chia cắt,
+        mở ra kỉ nguyên độc lập và thống nhất.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9 -->
+<section class="slide">
+  <div class="eyebrow">THE BIG PICTURE</div>
+  <h2>DÒNG CHẢY LỊCH SỬ</h2>
+  <div class="gold-line"></div>
+  <p class="subtitle">
+    Sáu sự kiện thuộc những bối cảnh khác nhau,
+    nhưng cùng phản ánh những biến động lớn của thế giới
+    và hành trình đấu tranh vì độc lập, tự do của dân tộc.
+  </p>
+
+  <div class="timeline">
+    <button onclick="go(2)">
+      <strong>1914 – 1918</strong>
+      Chiến tranh thế giới thứ nhất
+    </button>
+    <button onclick="go(3)">
+      <strong>1945</strong>
+      Cách mạng tháng Tám
+    </button>
+    <button onclick="go(4)">
+      <strong>1939 – 1945</strong>
+      Chiến tranh thế giới thứ hai
+    </button>
+    <button onclick="go(5)">
+      <strong>1954</strong>
+      Điện Biên Phủ
+    </button>
+    <button onclick="go(6)">
+      <strong>1969 – 1973</strong>
+      Việt Nam hóa chiến tranh
+    </button>
+    <button onclick="go(7)">
+      <strong>1975</strong>
+      Chiến dịch Hồ Chí Minh
+    </button>
+  </div>
+
+  <div class="panel" style="margin-top:20px">
+    <h3>MỐI LIÊN HỆ LỊCH SỬ</h3>
+    <p>
+      Hai cuộc chiến tranh thế giới làm thay đổi trật tự quốc tế
+      và tạo ra những biến chuyển sâu sắc. Trong bối cảnh Chiến
+      tranh thế giới thứ hai kết thúc, nhân dân Việt Nam nắm bắt
+      thời cơ tiến hành Cách mạng tháng Tám. Tiếp đó là cuộc kháng
+      chiến chống Pháp với đỉnh cao là Điện Biên Phủ năm 1954.
+      Trong cuộc kháng chiến chống Mỹ, chiến lược Việt Nam hóa
+      chiến tranh diễn ra trước thắng lợi cuối cùng của Chiến dịch
+      Hồ Chí Minh năm 1975.
+    </p>
+  </div>
+</section>
+
+<!-- SLIDE 10 -->
+<section class="slide">
+  <div class="eyebrow">TEST YOUR KNOWLEDGE</div>
+  <h2>THỬ THÁCH LỊCH SỬ</h2>
+  <div class="gold-line"></div>
+
+  <div class="panel">
+    <div class="date" id="q-number">CÂU HỎI 1 / 5</div>
+    <div class="quiz-question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback">
+      Hãy chọn một đáp án A, B, C hoặc D.
+    </div>
+    <button id="next-question" class="primary"
+      onclick="nextQuestion()" style="display:none">
+      CÂU TIẾP THEO →
+    </button>
+  </div>
+  <p class="small-note" id="score"></p>
+</section>
+
+<!-- SLIDE 11 -->
+<section class="slide cover">
+  <div class="eyebrow">THE END OF THE JOURNEY</div>
+  <h1>CẢM ƠN<br>ĐÃ LẮNG NGHE!</h1>
+  <div class="gold-line"></div>
+  <p class="subtitle">
+    Lịch sử không chỉ là những sự kiện đã qua,
+    mà còn là những bài học quý giá cho hiện tại và tương lai.
+  </p>
+  <p class="date">TRÂN TRỌNG CẢM ƠN!</p>
+  <button class="primary" onclick="go(0)">
+    ↺ QUAY LẠI TRANG ĐẦU
+  </button>
+</section>
+
+<!-- NAVIGATION -->
+<div class="controls">
+  <button onclick="prev()">← TRƯỚC</button>
+  <span class="counter" id="counter">01 / 11</span>
+  <button onclick="next()">TIẾP THEO →</button>
+</div>
+
+<div class="progress">
+  <div class="progress-fill" id="progress-fill"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+
+function go(index) {
+  if(index < 0 || index >= slides.length) return;
+
+  slides[current].classList.remove('active');
+  current = index;
+  slides[current].classList.add('active');
+
+  document.getElementById('counter').textContent =
+    String(current + 1).padStart(2,'0') + ' / ' + slides.length;
+
+  document.getElementById('progress-fill').style.width =
+    ((current + 1) / slides.length * 100) + '%';
+
+  if(current === 9 && !quizStarted) {
+    quizStarted = true;
+    renderQuestion();
+  }
+}
+
+function next() { go(current + 1); }
+function prev() { go(current - 1); }
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight') next();
+  if(e.key === 'ArrowLeft') prev();
+});
+
+// QUIZ
+const questions = [
+  {
+    q: 'Chiến tranh thế giới thứ nhất kết thúc vào năm nào?',
+    a: ['1916','1918','1939','1945'],
+    correct: 1,
+    explain: 'Ngày 11/11/1918, Đức ký hiệp định đình chiến.'
+  },
+  {
+    q: 'Sự kiện nào diễn ra ngày 19/8/1945?',
+    a: [
+      'Khởi nghĩa giành chính quyền thắng lợi ở Hà Nội',
+      'Đọc Tuyên ngôn Độc lập',
+      'Chiến thắng Điện Biên Phủ',
+      'Ký Hiệp định Paris'
+    ],
+    correct: 0,
+    explain: 'Ngày 19/8/1945, cuộc khởi nghĩa giành chính quyền ở Hà Nội thắng lợi.'
+  },
+  {
+    q: 'Chiến tranh thế giới thứ hai bùng nổ vào ngày nào?',
+    a: [
+      '28/7/1914',
+      '2/9/1945',
+      '1/9/1939',
+      '7/5/1954'
+    ],
+    correct: 2,
+    explain: 'Ngày 1/9/1939, Đức tấn công Ba Lan, mở đầu chiến tranh ở châu Âu.'
+  },
+  {
+    q: 'Chiến dịch Điện Biên Phủ toàn thắng vào ngày nào?',
+    a: [
+      '13/3/1954',
+      '7/5/1954',
+      '27/1/1973',
+      '30/4/1975'
+    ],
+    correct: 1,
+    explain: 'Ngày 7/5/1954, chiến dịch Điện Biên Phủ kết thúc thắng lợi.'
+  },
+  {
+    q: 'Chiến dịch Hồ Chí Minh toàn thắng vào ngày nào?',
+    a: [
+      '2/9/1945',
+      '7/5/1954',
+      '27/1/1973',
+      '30/4/1975'
+    ],
+    correct: 3,
+    explain: 'Ngày 30/4/1975, miền Nam được giải phóng, đất nước tiến tới thống nhất.'
+  }
+];
+
+let qIndex = 0;
+let points = 0;
+let answered = false;
+let quizStarted = false;
+
+function renderQuestion() {
+  if(qIndex >= questions.length) {
+    document.getElementById('q-number').textContent =
+      'HOÀN THÀNH';
+    document.getElementById('question').textContent =
+      'Bạn đã hoàn thành thử thách lịch sử!';
+    document.getElementById('answers').innerHTML = '';
+    document.getElementById('feedback').innerHTML =
+      'Kết quả: ' + points + ' / 5 câu đúng. ' +
+      (points === 5 ? 'Xuất sắc!' :
+       points >= 3 ? 'Khá tốt! Hãy tiếp tục ôn tập nhé!' :
+       'Hãy xem lại các sự kiện để ghi nhớ tốt hơn nhé!');
+    document.getElementById('next-question').textContent =
+      'LÀM LẠI BÀI KIỂM TRA ↻';
+    document.getElementById('next-question').style.display = 'inline-block';
+    document.getElementById('next-question').onclick = restartQuiz;
+    document.getElementById('score').textContent =
+      'Tổng điểm: ' + points + ' / 5';
+    return;
+  }
+
+  answered = false;
+  const item = questions[qIndex];
+
+  document.getElementById('q-number').textContent =
+    'CÂU HỎI ' + (qIndex + 1) + ' / 5';
+
+  document.getElementById('question').textContent = item.q;
+
+  document.getElementById('feedback').textContent =
+    'Hãy chọn một đáp án A, B, C hoặc D.';
+
+  document.getElementById('next-question').style.display = 'none';
+
+  document.getElementById('answers').innerHTML = '';
+
+  item.a.forEach((answer, index) => {
+    const btn = document.createElement('button');
+    btn.textContent = String.fromCharCode(65 + index) + '. ' + answer;
+    btn.onclick = () => chooseAnswer(index);
+    document.getElementById('answers').appendChild(btn);
+  });
+
+  document.getElementById('score').textContent =
+    'Số câu trả lời đúng: ' + points;
+}
+
+function chooseAnswer(index) {
+  if(answered) return;
+  answered = true;
+
+  const item = questions[qIndex];
+  const buttons = document.querySelectorAll('.answers button');
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if(i === item.correct) btn.classList.add('correct');
+    else if(i === index) btn.classList.add('wrong');
+  });
+
+  if(index === item.correct) {
+    points++;
+    document.getElementById('feedback').textContent =
+      '✓ CHÍNH XÁC! ' + item.explain;
+  } else {
+    document.getElementById('feedback').textContent =
+      '✗ CHƯA CHÍNH XÁC. Đáp án đúng là ' +
+      String.fromCharCode(65 + item.correct) + '. ' + item.explain;
+  }
+
+  document.getElementById('score').textContent =
+    'Số câu trả lời đúng: ' + points;
+
+  document.getElementById('next-question').style.display =
+    'inline-block';
+}
+
+function nextQuestion() {
+  qIndex++;
+  renderQuestion();
+}
+
+function restartQuiz() {
+  qIndex = 0;
+  points = 0;
+  renderQuestion();
+}
+</script>
+</body>
+</html>
